@@ -3,6 +3,6 @@ import postgres from "postgres";
 import * as schema from "./schema";
 
 const connectionString =
-  process.env.DATABASE_URL || "postgres://orders:orders@localhost:5444/orders";
+  process.env.DATABASE_URL || "postgres://orders:orders@localhost:15444/orders";
 const client = postgres(connectionString);
 export const db = drizzle(client, { schema });

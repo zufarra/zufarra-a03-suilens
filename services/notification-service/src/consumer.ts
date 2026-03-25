@@ -7,7 +7,23 @@ const RABBITMQ_URL =
 const EXCHANGE_NAME = "suilens.events";
 const QUEUE_NAME = "notification-service.order-events";
 
-export async function startConsumer() {
+interface OrderPlacedEventData {
+  orderId: string;
+  customerName: string;
+  customerEmail: string;
+  lensName: string;
+}
+
+export interface RealtimeNotification {
+  event: "order.placed";
+  data: OrderPlacedEventData;
+  message: string;
+  timestamp: string;
+}
+
+type OnNotification = (notification: RealtimeNotification) => void;
+
+export async function startConsumer(onNotification?: OnNotification) {
   let retries = 0;
   const maxRetries = 10;
   const retryDelay = 2000;
@@ -32,16 +48,33 @@ export async function startConsumer() {
 
           if (event.event === "order.placed") {
             const { orderId, customerName, customerEmail, lensName } =
-              event.data;
+              event.data as OrderPlacedEventData;
 
-            await db.insert(notifications).values({
-              orderId,
-              type: "order_placed",
-              recipient: customerEmail,
-              message: `Hi ${customerName}, your rental order for ${lensName} has been placed successfully. Order ID: ${orderId}`,
-            });
+            const [savedNotification] = await db
+              .insert(notifications)
+              .values({
+                orderId,
+                type: "order_placed",
+                recipient: customerEmail,
+                message: `Hi ${customerName}, your rental order for ${lensName} has been placed successfully. Order ID: ${orderId}`,
+              })
+              .returning();
 
             console.log(`Notification recorded for order ${orderId}`);
+
+            if (savedNotification) {
+              onNotification?.({
+                event: "order.placed",
+                data: {
+                  orderId,
+                  customerName,
+                  customerEmail,
+                  lensName,
+                },
+                message: savedNotification.message,
+                timestamp: new Date(savedNotification.sentAt).toISOString(),
+              });
+            }
           }
 
           channel.ack(msg);

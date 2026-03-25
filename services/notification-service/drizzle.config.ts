@@ -7,6 +7,6 @@ export default defineConfig({
   dbCredentials: {
     url:
       process.env.DATABASE_URL ||
-      "postgres://notifications:notifications@localhost:5445/notifications",
+      "postgres://notifications:notifications@localhost:15445/notifications",
   },
 });

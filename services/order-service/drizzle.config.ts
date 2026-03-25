@@ -7,6 +7,6 @@ export default defineConfig({
   dbCredentials: {
     url:
       process.env.DATABASE_URL ||
-      "postgres://orders:orders@localhost:5444/orders",
+      "postgres://orders:orders@localhost:15444/orders",
   },
 });

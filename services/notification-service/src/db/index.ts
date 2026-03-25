@@ -4,6 +4,6 @@ import * as schema from "./schema";
 
 const connectionString =
   process.env.DATABASE_URL ||
-  "postgres://notifications:notifications@localhost:5445/notifications";
+  "postgres://notifications:notifications@localhost:15445/notifications";
 const client = postgres(connectionString);
 export const db = drizzle(client, { schema });
